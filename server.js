@@ -1,27 +1,40 @@
-import mongoose from "mongoose"
-import dotenv from "dotenv"
-import express from "express"
 
-dotenv.config()
+import express from "express";
+import router from "./src/routes/index.js";
+import { connectDb } from "./src/database/db.js";
+import dotenv from "dotenv";
+import { StatusCodes } from "http-status-codes";
 
-const app = express()
+dotenv.config();
 
-const db = process.env.DATABASE_URL
-const port = process.env.port
+const app = express();
 
-app.get('/', (req, res) => {
-  res.status(200).json({
-    status: 'success',
-    message: 'Hello World and neigbour'
-  });
+const port = process.env.PORT || process.env.port || 3000;
+
+app.use(express.json({ limit: "10mb" }));
+app.use(express.urlencoded({ limit: "10mb", extended: true }));
+
+app.use("/api/v1", router);
+
+app.get("/", (req, res) => {
+    res.status(StatusCodes.OK).json({
+        success: true,
+        message: "Server is running successfully"
+    });
 });
 
-app.listen(port, () => {
-  console.log(`this code is running on ${port}`);
-});
+const startServer = async () => {
+    try {
+        await connectDb();
 
-mongoose.connect(db).then(()=>(
-  console.log("Database successfuly connected")
-)).catch((error)=>(
-  console.log(`Fail to connect to database because: ${error}`)
-))
+        app.listen(port, () => {
+            console.log(`Server running on port ${port}`);
+        });
+
+    } catch (error) {
+        console.log("Server failed to start:", error.message);
+        process.exit(1);
+    }
+};
+
+startServer();
