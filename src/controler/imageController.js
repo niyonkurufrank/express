@@ -38,3 +38,29 @@ export const uploadImage = async (req, res) => {
         });
     }
 };
+
+const getAllImages = async (req, res) => {
+    try {
+        const images = await image.find()
+        if (!image) {
+            return res.status(StatusCodes.NOT_FOUND).json({
+                success: false,
+                message: "No images found"
+            });
+        }
+        return res.status(StatusCodes.OK).json({
+            success: true,
+            message: "Images retrieved successfully",
+            data: images
+        });
+    } catch (error) {
+        console.log("Error is:", error);
+        return res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({
+            success: false,
+            message: "Error retrieving images",
+            error: error.message
+        });
+    }
+};
+
+export default getAllImages;
